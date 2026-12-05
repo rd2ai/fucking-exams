@@ -11,7 +11,9 @@
   &nbsp;·&nbsp;
   <a href="./interview/README.md"><strong>801 道面试题</strong></a>
   &nbsp;·&nbsp;
-  <a href="https://rd2ai.com/"><strong>RD2AI 在线阅读更流畅 ↗</strong></a>
+    <a href="https://www.rd2ai.com/written/"><strong>在线刷笔试 ↗</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://www.rd2ai.com/interviews/"><strong>在线刷面试 ↗</strong></a>
 </p>
 
 ---
