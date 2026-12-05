@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RD2AI · 练习日历</title>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #21232b; --muted: #5a6371; --line: #dedfe5; --paper: #fff;
+    --canvas: #f7f8fa; --accent: #a62923; --accent-soft: #fbefed;
+    --event: #eaf4ed; --event-edge: #a7c8ad; --event-ink: #224a32;
+    font: 16px/1.55 system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--canvas); color: var(--ink); }
+  [hidden] { display: none !important; }
+  main { width: min(64rem, calc(100% - 2rem)); margin: 0 auto 2rem; }
+  .masthead { background: var(--paper); border-bottom: 1px solid var(--line); }
+  .masthead > div { display: flex; width: min(64rem, calc(100% - 2rem)); gap: .7rem; align-items: center; margin: auto; padding: .7rem 0; }
+  .brand { font-weight: 820; letter-spacing: -.045em; }
+  .brand b { color: var(--accent); }
+  .masthead span { color: var(--muted); font-size: .86rem; }
+  h1 { font-size: clamp(1.55rem, 4vw, 2.2rem); margin: 1.4rem 0 1rem; }
+  h2 { margin: 0; font-size: 1.08rem; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: .9rem; align-items: start; grid-template-areas: "draft calendar" "trace calendar"; }
+  section { min-width: 0; border: 1px solid var(--line); border-radius: .65rem; background: var(--paper); }
+  .card-header, .actions { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .45rem; }
+  .card-header { padding: .7rem .85rem; border-bottom: 1px solid var(--line); }
+  #draft-card { grid-area: draft; }
+  #calendar { grid-area: calendar; }
+  #trace { grid-area: trace; }
+  .body { padding: .8rem .85rem; }
+  .actions { justify-content: flex-start; }
+  label { white-space: nowrap; }
+  select, button { max-width: 100%; min-height: 2.5rem; border: 1px solid var(--line); border-radius: .4rem; background: var(--paper); color: var(--ink); font: inherit; font-size: .89rem; padding: .25rem .65rem; }
+  button, select { cursor: pointer; }
+  button:disabled { opacity: .58; cursor: default; }
+  :is(button,select):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button:not(:disabled):hover { border-color: var(--accent); }
+  .primary { background: var(--accent); color: white; border-color: var(--accent); }
+  #draft { margin: .8rem 0 .65rem; padding: .6rem .65rem; border: 1px solid var(--line); border-radius: .4rem; }
+  #draft[data-status="已建会"] { background: var(--event); border-color: var(--event-edge); color: var(--event-ink); }
+  #status { margin: .7rem 0 0; color: var(--muted); font-size: .9rem; }
+  .muted { color: var(--muted); font-size: .88rem; }
+  .schedule { list-style: none; margin: .12rem 0 .45rem; padding: 0; }
+  .schedule li { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr); min-height: 4rem; align-items: center; gap: .65rem; border-bottom: 1px solid var(--line); padding: .35rem .1rem; }
+  .schedule time { color: var(--muted); font-size: .88rem; font-variant-numeric: tabular-nums; }
+  .event { display: grid; padding: .34rem .55rem; background: var(--event); border: 1px solid var(--event-edge); border-inline-start-width: 3px; border-radius: .3rem; color: var(--event-ink); overflow-wrap: anywhere; }
+  .event small { font-size: .75rem; }
+  pre { margin: .25rem 0 .45rem; padding: .55rem .65rem; background: var(--canvas); border-radius: .35rem; overflow-wrap: anywhere; white-space: pre-wrap; font: .82rem/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  p { margin: .15rem 0 .6rem; }
+  @media (max-width: 640px) {
+    .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "draft" "calendar" "trace"; }
+    .layout > section { width: 100%; }
+  }
+</style>
+<header class="masthead"><div><strong class="brand">RD<b>2</b>AI</strong><span>第 4 篇实操</span></div></header>
+<main>
+  <h1>练习日历</h1>
+  <div class="layout">
+    <section id="draft-card" aria-labelledby="draft-title">
+      <div class="card-header"><h2 id="draft-title">评审草稿</h2></div>
+      <div class="body">
+        <div class="actions">
+          <label>时段 <select id="period"><option value="afternoon">下午</option><option value="morning">上午</option></select></label>
+          <button type="button" id="prepare">准备草稿</button>
+        </div>
+        <p id="draft">还没有草稿。</p>
+        <div class="actions" id="decisions" hidden>
+          <button type="button" class="primary" id="approve">确认建会</button>
+          <button type="button" id="reject">拒绝</button>
+        </div>
+        <p id="status" role="status">正在读取日历。</p>
+      </div>
+    </section>
+    <section id="calendar" aria-labelledby="calendar-title">
+      <div class="card-header">
+        <h2 id="calendar-title">日历</h2>
+        <button type="button" id="reload">重新读取</button>
+      </div>
+      <div class="body">
+        <p class="muted" id="day">正在查看样例日历</p>
+        <ol class="schedule" id="schedule" aria-label="日历时段"></ol>
+        <p id="event-count" class="muted" aria-live="polite"></p>
+      </div>
+    </section>
+    <section id="trace" aria-labelledby="trace-title">
+      <div class="card-header"><h2 id="trace-title">MCP 调用记录</h2></div>
+      <div class="body">
+        <p class="muted" id="trace-empty">还没有建会工具的调用记录。</p>
+        <div id="trace-result" hidden>
+          <span class="muted">请求</span><pre id="tool-request"></pre>
+          <span class="muted">返回</span><pre id="tool-result"></pre>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<script>
+  const get = id => document.getElementById(id);
+  const buttons = [get('prepare'), get('approve'), get('reject'), get('reload')];
+  let draft = null;
+  let busy = false;
+
+  async function api(path, method = 'GET') {
+    const response = await fetch(path, { method, cache: 'no-store' });
+    if (!response.headers.get('content-type')?.includes('application/json')) {
+      throw new Error('本地服务没有返回结果，请查看启动它的终端。');
+    }
+    const content = await response.json();
+    if (!response.ok) throw new Error(content.error);
+    return content;
+  }
+
+  function showDraft(value) {
+    draft = value;
+    const status = draft?.status;
+    const canDecide = status === '待确认' || status === '已同意';
+    get('decisions').hidden = !canDecide && status !== '已建会';
+    get('approve').textContent = status === '已建会' ? '再次确认' : '确认建会';
+    get('reject').hidden = status !== '待确认';
+    get('draft').dataset.status = status || '';
+    get('draft').textContent = !draft ? '还没有草稿。' : draft.start
+      ? `${draft.day} ${draft.start} · 技术评审 · ${status}`
+      : status;
+    if (draft) sessionStorage.setItem('rd2ai-review-draft', draft.review_id);
+    else sessionStorage.removeItem('rd2ai-review-draft');
+
+    const trace = draft?.tool_trace;
+    get('trace-empty').hidden = Boolean(trace);
+    get('trace-result').hidden = !trace;
+    if (trace) {
+      get('tool-request').textContent = 'tools/call · ' + trace.name + '\n' + JSON.stringify(trace.arguments, null, 2);
+      get('tool-result').textContent = JSON.stringify(trace.result, null, 2);
+    }
+  }
+
+  async function readCalendar() {
+    const { day, slots, events } = await api('/api/events');
+    get('day').textContent = `${day} · 北京时间 · 每场 30 分钟`;
+    get('schedule').replaceChildren(...slots.map(start => {
+      const item = document.createElement('li');
+      const time = document.createElement('time');
+      time.textContent = start;
+      const event = events.find(row => row.start === start);
+      const entry = document.createElement('div');
+      if (event) {
+        entry.className = 'event';
+        const number = document.createElement('small');
+        number.textContent = '事件编号 ' + event.event_id;
+        entry.append(event.title, number);
+      } else {
+        entry.className = 'muted';
+        entry.textContent = '空闲';
+      }
+      item.append(time, entry);
+      return item;
+    }));
+    get('event-count').textContent = `日历共有 ${events.length} 场会议。`;
+  }
+
+  async function run(action) {
+    if (busy) return;
+    busy = true;
+    buttons.forEach(button => { button.disabled = true; });
+    try {
+      await action();
+    } catch (error) {
+      get('status').textContent = error.message;
+    } finally {
+      buttons.forEach(button => { button.disabled = false; });
+      busy = false;
+    }
+  }
+
+  get('prepare').onclick = () => run(async () => {
+    const { draft } = await api('/api/prepare/' + get('period').value, 'POST');
+    showDraft(draft);
+    get('status').textContent = draft.start ? '草稿已准备好，请核对时间。' : '可以换一个时段再试。';
+    await readCalendar();
+  });
+
+  function decide(action) {
+    return run(async () => {
+      const path = '/api/drafts/' + encodeURIComponent(draft.review_id) + '/' + action;
+      const result = await api(path, 'POST');
+      showDraft(result.draft);
+      await readCalendar();
+      get('status').textContent = result.reused ? '草稿已处理，本次没有重复调用写入工具。' : result.draft.status + '，已重新读取日历。';
+    });
+  }
+
+  get('approve').onclick = () => decide('approve');
+  get('reject').onclick = () => decide('reject');
+  get('reload').onclick = () => run(async () => {
+    await readCalendar();
+    get('status').textContent = '已重新读取日历。';
+  });
+
+  run(async () => {
+    await readCalendar();
+    const id = sessionStorage.getItem('rd2ai-review-draft');
+    if (id) showDraft((await api('/api/drafts/' + encodeURIComponent(id))).draft);
+    get('status').textContent = draft ? '已恢复上一次的草稿。' : '先准备一份草稿。';
+  });
+</script>
+</html>

@@ -86,6 +86,20 @@
 - [中国电信 2026-11-14 秋招笔试（计算机类·第五批）](written/china-telecom/2026-11-14-c3e35193/README.md) · 3 题
 - [华为 软开岗 2026年11月11日机考](written/huawei/2026-11-11-8d97a005/README.md) · 3 题
 
+## RD2AI Agent 实验课
+
+从写一个聊天机器人开始，逐步加上知识库、工具调用、日历工作流和记忆。想动手时，打开教程照着做，代码和运行说明都在仓库里。
+
+| 实验 | 在线教程 | 配套代码 |
+| --- | --- | --- |
+| 写一个 AI 聊天机器人 | [看教程](https://www.rd2ai.com/practice/first-chat/) | [打开代码](./practice/first-chat/) |
+| 给聊天机器人加知识库 | [看教程](https://www.rd2ai.com/practice/first-rag/) | [打开代码](./practice/first-rag/) |
+| 从 0 到 1 实现第一个 Agent | [看教程](https://www.rd2ai.com/practice/first-agent/) | [打开代码](./practice/first-agent/) |
+| 做一个能调试的日历 Agent | [看教程](https://www.rd2ai.com/practice/calendar-workflow/) | [打开代码](./practice/calendar-workflow/) |
+| 让日历 Agent 记住用户偏好 | [看教程](https://www.rd2ai.com/practice/agent-memory/) | [打开代码](./practice/agent-memory/) |
+
+[查看实验课总目录和运行方法](./practice/README.md)
+
 ## 关注微信公众号 TechGuide
 
 公众号会整理新收录的笔试、面试题单，也会把容易卡住的知识点单独讲一遍。用微信扫码，或在微信搜一搜 **TechGuide**。

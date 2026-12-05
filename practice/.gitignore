@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+.env
+.env.*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+pi-trace*.jsonl
+.DS_Store
+
+review-draft.json
+*.sqlite3-*
